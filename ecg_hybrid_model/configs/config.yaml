@@ -1,0 +1,55 @@
+dataset:
+  name: "PTB-XL"
+  path: "./data/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.3"
+  sampling_rate: 100          # 100 Hz version (1000 timesteps per record)
+  n_leads: 12
+  n_classes: 5                # NORM, MI, STTC, CD, HYP
+  train_folds: [1, 2, 3, 4]
+  val_fold: 5                 # PTB-XL recommended split
+  test_fold: 5
+
+model:
+  cnn_channels: 64
+  lstm_hidden: 128
+  gru_hidden: 128
+  attn_heads: 8
+  latent_dim: 64
+  dropout: 0.3
+
+training:
+  epochs: 50
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  recon_loss_weight: 0.3      # weight of reconstruction loss
+  patience: 10                # early stopping patience
+  scheduler: "cosine"         # cosine annealing
+  mixed_precision: true
+
+ablation:
+  runs:
+    - name: "CNN_only"
+      use_bilstm: false
+      use_gru: false
+      use_attention: false
+      use_autoencoder: false
+    - name: "CNN_BiLSTM"
+      use_bilstm: true
+      use_gru: false
+      use_attention: false
+      use_autoencoder: false
+    - name: "CNN_BiLSTM_GRU"
+      use_bilstm: true
+      use_gru: true
+      use_attention: false
+      use_autoencoder: false
+    - name: "CNN_BiLSTM_GRU_Attn"
+      use_bilstm: true
+      use_gru: true
+      use_attention: true
+      use_autoencoder: false
+    - name: "Full_Model"
+      use_bilstm: true
+      use_gru: true
+      use_attention: true
+      use_autoencoder: true
